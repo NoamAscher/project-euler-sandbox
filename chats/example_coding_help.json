@@ -1,0 +1,8 @@
+{
+  "title": "Debugging Memory Leak in Node.js",
+  "date": "2026-01-12",
+  "source": "claude",
+  "tags": ["nodejs", "debugging", "memory-leak", "performance"],
+  "summary": "Helped identify and fix a memory leak in a Node.js Express application. Used heap snapshots and profiling tools to track down the issue.",
+  "url": ""
+}

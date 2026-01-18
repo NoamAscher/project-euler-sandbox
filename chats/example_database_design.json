@@ -1,0 +1,8 @@
+{
+  "title": "PostgreSQL Database Schema Design",
+  "date": "2025-12-20",
+  "source": "claude",
+  "tags": ["database", "postgresql", "sql", "schema-design"],
+  "summary": "Designed a normalized database schema for an e-commerce platform. Discussed indexing strategies, foreign keys, and query optimization.",
+  "url": ""
+}

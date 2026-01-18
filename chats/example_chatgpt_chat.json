@@ -1,0 +1,8 @@
+{
+  "title": "React State Management Patterns",
+  "date": "2026-01-10",
+  "source": "chatgpt",
+  "tags": ["react", "javascript", "state-management", "redux", "context-api"],
+  "summary": "Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach.",
+  "url": "https://chat.openai.com/c/xyz789"
+}

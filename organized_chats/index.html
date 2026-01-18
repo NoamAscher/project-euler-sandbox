@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat Directory</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #7f8c8d;
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-secondary {
+            background: #ecf0f1;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d5dbdd;
+        }
+
+        .btn.active {
+            background: #2c3e50;
+            color: white;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #ecf0f1;
+            border-radius: 5px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #7f8c8d;
+            text-transform: uppercase;
+        }
+
+        .tags-container {
+            margin-bottom: 30px;
+        }
+
+        .tag-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #3498db;
+            color: white;
+            border-radius: 15px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tag:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .tag.selected {
+            background: #e74c3c;
+        }
+
+        .view-toggle {
+            margin-bottom: 20px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .chat-list {
+            display: grid;
+            gap: 15px;
+        }
+
+        .chat-card {
+            padding: 15px;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+
+        .chat-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 10px;
+        }
+
+        .chat-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .chat-date {
+            font-size: 12px;
+            color: #7f8c8d;
+        }
+
+        .chat-source {
+            display: inline-block;
+            padding: 3px 8px;
+            font-size: 11px;
+            border-radius: 3px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .source-claude {
+            background: #f39c12;
+            color: white;
+        }
+
+        .source-chatgpt {
+            background: #10a37f;
+            color: white;
+        }
+
+        .source-unknown {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .chat-summary {
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .chat-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-bottom: 10px;
+        }
+
+        .chat-tag {
+            padding: 3px 8px;
+            background: #ecf0f1;
+            color: #555;
+            border-radius: 3px;
+            font-size: 11px;
+        }
+
+        .chat-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chat-link {
+            font-size: 13px;
+            color: #3498db;
+            text-decoration: none;
+        }
+
+        .chat-link:hover {
+            text-decoration: underline;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>AI Chat Directory</h1>
+        <p class="subtitle">Organized chats from Claude and ChatGPT</p>
+
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-value" id="total-chats">5</div>
+                <div class="stat-label">Total Chats</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="total-tags">21</div>
+                <div class="stat-label">Tags</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="visible-chats">5</div>
+                <div class="stat-label">Visible</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <input type="text" class="search-box" id="search-box" placeholder="Search chats by title, tags, or summary...">
+            <div class="filter-buttons">
+                <button class="btn btn-secondary" onclick="filterBySource('all')">All</button>
+                <button class="btn btn-secondary" onclick="filterBySource('claude')">Claude</button>
+                <button class="btn btn-secondary" onclick="filterBySource('chatgpt')">ChatGPT</button>
+            </div>
+        </div>
+
+        <div class="tags-container">
+            <h3>Filter by Tags:</h3>
+            <div class="tag-cloud" id="tag-cloud">
+                <span class="tag" onclick="toggleTag('algorithms')">algorithms</span>
+                <span class="tag" onclick="toggleTag('beautifulsoup')">beautifulsoup</span>
+                <span class="tag" onclick="toggleTag('computer-science')">computer-science</span>
+                <span class="tag" onclick="toggleTag('context-api')">context-api</span>
+                <span class="tag" onclick="toggleTag('database')">database</span>
+                <span class="tag" onclick="toggleTag('debugging')">debugging</span>
+                <span class="tag" onclick="toggleTag('dynamic-programming')">dynamic-programming</span>
+                <span class="tag" onclick="toggleTag('javascript')">javascript</span>
+                <span class="tag" onclick="toggleTag('memory-leak')">memory-leak</span>
+                <span class="tag" onclick="toggleTag('nodejs')">nodejs</span>
+                <span class="tag" onclick="toggleTag('optimization')">optimization</span>
+                <span class="tag" onclick="toggleTag('performance')">performance</span>
+                <span class="tag" onclick="toggleTag('postgresql')">postgresql</span>
+                <span class="tag" onclick="toggleTag('python')">python</span>
+                <span class="tag" onclick="toggleTag('react')">react</span>
+                <span class="tag" onclick="toggleTag('redux')">redux</span>
+                <span class="tag" onclick="toggleTag('schema-design')">schema-design</span>
+                <span class="tag" onclick="toggleTag('sql')">sql</span>
+                <span class="tag" onclick="toggleTag('state-management')">state-management</span>
+                <span class="tag" onclick="toggleTag('tutorial')">tutorial</span>
+                <span class="tag" onclick="toggleTag('web-scraping')">web-scraping</span>
+            </div>
+        </div>
+
+        <div class="view-toggle">
+            <button class="btn btn-primary active" onclick="showView('date')">By Date</button>
+            <button class="btn btn-secondary" onclick="showView('tags')">By Tags</button>
+        </div>
+
+        <div id="date-view">
+            <div class="section">
+                <h2 class="section-title">January 2026</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Python Web Scraping Tutorial"
+                         data-tags="python, web-scraping, tutorial, beautifulsoup"
+                         data-summary="Discussion about building a web scraper using Python, BeautifulSoup, and requests library. Covered error handling, rate limiting, and ethical scraping practices."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Python Web Scraping Tutorial</div>
+                                <div class="chat-date">2026-01-15 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Discussion about building a web scraper using Python, BeautifulSoup, and requests library. Covered error handling, rate limiting, and ethical scraping practices.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">python</span>
+                            <span class="chat-tag">web-scraping</span>
+                            <span class="chat-tag">tutorial</span>
+                            <span class="chat-tag">beautifulsoup</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_claude_chat.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://claude.ai/chat/abc123" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                    <div class="chat-card"
+                         data-title="Debugging Memory Leak in Node.js"
+                         data-tags="nodejs, debugging, memory-leak, performance"
+                         data-summary="Helped identify and fix a memory leak in a Node.js Express application. Used heap snapshots and profiling tools to track down the issue."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Debugging Memory Leak in Node.js</div>
+                                <div class="chat-date">2026-01-12 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Helped identify and fix a memory leak in a Node.js Express application. Used heap snapshots and profiling tools to track down the issue.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">nodejs</span>
+                            <span class="chat-tag">debugging</span>
+                            <span class="chat-tag">memory-leak</span>
+                            <span class="chat-tag">performance</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_coding_help.json" class="chat-link" target="_blank">View JSON</a>
+                        </div>
+                    </div>
+                    <div class="chat-card"
+                         data-title="React State Management Patterns"
+                         data-tags="react, javascript, state-management, redux, context-api"
+                         data-summary="Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach."
+                         data-source="chatgpt">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">React State Management Patterns</div>
+                                <div class="chat-date">2026-01-10 00:00</div>
+                            </div>
+                            <span class="chat-source source-chatgpt">chatgpt</span>
+                        </div>
+                        <div class="chat-summary">Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">react</span>
+                            <span class="chat-tag">javascript</span>
+                            <span class="chat-tag">state-management</span>
+                            <span class="chat-tag">redux</span>
+                            <span class="chat-tag">context-api</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_chatgpt_chat.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://chat.openai.com/c/xyz789" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">December 2025</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Dynamic Programming Approaches"
+                         data-tags="algorithms, dynamic-programming, optimization, computer-science"
+                         data-summary="Deep dive into various dynamic programming techniques including memoization, tabulation, and space optimization. Worked through several classic problems."
+                         data-source="chatgpt">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Dynamic Programming Approaches</div>
+                                <div class="chat-date">2025-12-28 00:00</div>
+                            </div>
+                            <span class="chat-source source-chatgpt">chatgpt</span>
+                        </div>
+                        <div class="chat-summary">Deep dive into various dynamic programming techniques including memoization, tabulation, and space optimization. Worked through several classic problems.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">algorithms</span>
+                            <span class="chat-tag">dynamic-programming</span>
+                            <span class="chat-tag">optimization</span>
+                            <span class="chat-tag">computer-science</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_algorithm_discussion.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://chat.openai.com/c/abc456" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                    <div class="chat-card"
+                         data-title="PostgreSQL Database Schema Design"
+                         data-tags="database, postgresql, sql, schema-design"
+                         data-summary="Designed a normalized database schema for an e-commerce platform. Discussed indexing strategies, foreign keys, and query optimization."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">PostgreSQL Database Schema Design</div>
+                                <div class="chat-date">2025-12-20 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Designed a normalized database schema for an e-commerce platform. Discussed indexing strategies, foreign keys, and query optimization.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">database</span>
+                            <span class="chat-tag">postgresql</span>
+                            <span class="chat-tag">sql</span>
+                            <span class="chat-tag">schema-design</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_database_design.json" class="chat-link" target="_blank">View JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tags-view" class="hidden">
+            <div class="section">
+                <h2 class="section-title">#algorithms</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Dynamic Programming Approaches"
+                         data-tags="algorithms, dynamic-programming, optimization, computer-science"
+                         data-summary="Deep dive into various dynamic programming techniques including memoization, tabulation, and space optimization. Worked through several classic problems."
+                         data-source="chatgpt">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Dynamic Programming Approaches</div>
+                                <div class="chat-date">2025-12-28 00:00</div>
+                            </div>
+                            <span class="chat-source source-chatgpt">chatgpt</span>
+                        </div>
+                        <div class="chat-summary">Deep dive into various dynamic programming techniques including memoization, tabulation, and space optimization. Worked through several classic problems.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">algorithms</span>
+                            <span class="chat-tag">dynamic-programming</span>
+                            <span class="chat-tag">optimization</span>
+                            <span class="chat-tag">computer-science</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_algorithm_discussion.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://chat.openai.com/c/abc456" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#beautifulsoup</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Python Web Scraping Tutorial"
+                         data-tags="python, web-scraping, tutorial, beautifulsoup"
+                         data-summary="Discussion about building a web scraper using Python, BeautifulSoup, and requests library. Covered error handling, rate limiting, and ethical scraping practices."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Python Web Scraping Tutorial</div>
+                                <div class="chat-date">2026-01-15 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Discussion about building a web scraper using Python, BeautifulSoup, and requests library. Covered error handling, rate limiting, and ethical scraping practices.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">python</span>
+                            <span class="chat-tag">web-scraping</span>
+                            <span class="chat-tag">tutorial</span>
+                            <span class="chat-tag">beautifulsoup</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_claude_chat.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://claude.ai/chat/abc123" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#computer-science</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Dynamic Programming Approaches"
+                         data-tags="algorithms, dynamic-programming, optimization, computer-science"
+                         data-summary="Deep dive into various dynamic programming techniques including memoization, tabulation, and space optimization. Worked through several classic problems."
+                         data-source="chatgpt">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Dynamic Programming Approaches</div>
+                                <div class="chat-date">2025-12-28 00:00</div>
+                            </div>
+                            <span class="chat-source source-chatgpt">chatgpt</span>
+                        </div>
+                        <div class="chat-summary">Deep dive into various dynamic programming techniques including memoization, tabulation, and space optimization. Worked through several classic problems.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">algorithms</span>
+                            <span class="chat-tag">dynamic-programming</span>
+                            <span class="chat-tag">optimization</span>
+                            <span class="chat-tag">computer-science</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_algorithm_discussion.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://chat.openai.com/c/abc456" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#context-api</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="React State Management Patterns"
+                         data-tags="react, javascript, state-management, redux, context-api"
+                         data-summary="Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach."
+                         data-source="chatgpt">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">React State Management Patterns</div>
+                                <div class="chat-date">2026-01-10 00:00</div>
+                            </div>
+                            <span class="chat-source source-chatgpt">chatgpt</span>
+                        </div>
+                        <div class="chat-summary">Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">react</span>
+                            <span class="chat-tag">javascript</span>
+                            <span class="chat-tag">state-management</span>
+                            <span class="chat-tag">redux</span>
+                            <span class="chat-tag">context-api</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_chatgpt_chat.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://chat.openai.com/c/xyz789" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#database</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="PostgreSQL Database Schema Design"
+                         data-tags="database, postgresql, sql, schema-design"
+                         data-summary="Designed a normalized database schema for an e-commerce platform. Discussed indexing strategies, foreign keys, and query optimization."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">PostgreSQL Database Schema Design</div>
+                                <div class="chat-date">2025-12-20 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Designed a normalized database schema for an e-commerce platform. Discussed indexing strategies, foreign keys, and query optimization.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">database</span>
+                            <span class="chat-tag">postgresql</span>
+                            <span class="chat-tag">sql</span>
+                            <span class="chat-tag">schema-design</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_database_design.json" class="chat-link" target="_blank">View JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#debugging</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Debugging Memory Leak in Node.js"
+                         data-tags="nodejs, debugging, memory-leak, performance"
+                         data-summary="Helped identify and fix a memory leak in a Node.js Express application. Used heap snapshots and profiling tools to track down the issue."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Debugging Memory Leak in Node.js</div>
+                                <div class="chat-date">2026-01-12 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Helped identify and fix a memory leak in a Node.js Express application. Used heap snapshots and profiling tools to track down the issue.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">nodejs</span>
+                            <span class="chat-tag">debugging</span>
+                            <span class="chat-tag">memory-leak</span>
+                            <span class="chat-tag">performance</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_coding_help.json" class="chat-link" target="_blank">View JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#dynamic-programming</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Dynamic Programming Approaches"
+                         data-tags="algorithms, dynamic-programming, optimization, computer-science"
+                         data-summary="Deep dive into various dynamic programming techniques including memoization, tabulation, and space optimization. Worked through several classic problems."
+                         data-source="chatgpt">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Dynamic Programming Approaches</div>
+                                <div class="chat-date">2025-12-28 00:00</div>
+                            </div>
+                            <span class="chat-source source-chatgpt">chatgpt</span>
+                        </div>
+                        <div class="chat-summary">Deep dive into various dynamic programming techniques including memoization, tabulation, and space optimization. Worked through several classic problems.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">algorithms</span>
+                            <span class="chat-tag">dynamic-programming</span>
+                            <span class="chat-tag">optimization</span>
+                            <span class="chat-tag">computer-science</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_algorithm_discussion.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://chat.openai.com/c/abc456" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#javascript</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="React State Management Patterns"
+                         data-tags="react, javascript, state-management, redux, context-api"
+                         data-summary="Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach."
+                         data-source="chatgpt">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">React State Management Patterns</div>
+                                <div class="chat-date">2026-01-10 00:00</div>
+                            </div>
+                            <span class="chat-source source-chatgpt">chatgpt</span>
+                        </div>
+                        <div class="chat-summary">Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">react</span>
+                            <span class="chat-tag">javascript</span>
+                            <span class="chat-tag">state-management</span>
+                            <span class="chat-tag">redux</span>
+                            <span class="chat-tag">context-api</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_chatgpt_chat.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://chat.openai.com/c/xyz789" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#memory-leak</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Debugging Memory Leak in Node.js"
+                         data-tags="nodejs, debugging, memory-leak, performance"
+                         data-summary="Helped identify and fix a memory leak in a Node.js Express application. Used heap snapshots and profiling tools to track down the issue."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Debugging Memory Leak in Node.js</div>
+                                <div class="chat-date">2026-01-12 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Helped identify and fix a memory leak in a Node.js Express application. Used heap snapshots and profiling tools to track down the issue.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">nodejs</span>
+                            <span class="chat-tag">debugging</span>
+                            <span class="chat-tag">memory-leak</span>
+                            <span class="chat-tag">performance</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_coding_help.json" class="chat-link" target="_blank">View JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#nodejs</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Debugging Memory Leak in Node.js"
+                         data-tags="nodejs, debugging, memory-leak, performance"
+                         data-summary="Helped identify and fix a memory leak in a Node.js Express application. Used heap snapshots and profiling tools to track down the issue."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Debugging Memory Leak in Node.js</div>
+                                <div class="chat-date">2026-01-12 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Helped identify and fix a memory leak in a Node.js Express application. Used heap snapshots and profiling tools to track down the issue.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">nodejs</span>
+                            <span class="chat-tag">debugging</span>
+                            <span class="chat-tag">memory-leak</span>
+                            <span class="chat-tag">performance</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_coding_help.json" class="chat-link" target="_blank">View JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#optimization</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Dynamic Programming Approaches"
+                         data-tags="algorithms, dynamic-programming, optimization, computer-science"
+                         data-summary="Deep dive into various dynamic programming techniques including memoization, tabulation, and space optimization. Worked through several classic problems."
+                         data-source="chatgpt">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Dynamic Programming Approaches</div>
+                                <div class="chat-date">2025-12-28 00:00</div>
+                            </div>
+                            <span class="chat-source source-chatgpt">chatgpt</span>
+                        </div>
+                        <div class="chat-summary">Deep dive into various dynamic programming techniques including memoization, tabulation, and space optimization. Worked through several classic problems.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">algorithms</span>
+                            <span class="chat-tag">dynamic-programming</span>
+                            <span class="chat-tag">optimization</span>
+                            <span class="chat-tag">computer-science</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_algorithm_discussion.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://chat.openai.com/c/abc456" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#performance</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Debugging Memory Leak in Node.js"
+                         data-tags="nodejs, debugging, memory-leak, performance"
+                         data-summary="Helped identify and fix a memory leak in a Node.js Express application. Used heap snapshots and profiling tools to track down the issue."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Debugging Memory Leak in Node.js</div>
+                                <div class="chat-date">2026-01-12 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Helped identify and fix a memory leak in a Node.js Express application. Used heap snapshots and profiling tools to track down the issue.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">nodejs</span>
+                            <span class="chat-tag">debugging</span>
+                            <span class="chat-tag">memory-leak</span>
+                            <span class="chat-tag">performance</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_coding_help.json" class="chat-link" target="_blank">View JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#postgresql</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="PostgreSQL Database Schema Design"
+                         data-tags="database, postgresql, sql, schema-design"
+                         data-summary="Designed a normalized database schema for an e-commerce platform. Discussed indexing strategies, foreign keys, and query optimization."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">PostgreSQL Database Schema Design</div>
+                                <div class="chat-date">2025-12-20 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Designed a normalized database schema for an e-commerce platform. Discussed indexing strategies, foreign keys, and query optimization.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">database</span>
+                            <span class="chat-tag">postgresql</span>
+                            <span class="chat-tag">sql</span>
+                            <span class="chat-tag">schema-design</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_database_design.json" class="chat-link" target="_blank">View JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#python</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Python Web Scraping Tutorial"
+                         data-tags="python, web-scraping, tutorial, beautifulsoup"
+                         data-summary="Discussion about building a web scraper using Python, BeautifulSoup, and requests library. Covered error handling, rate limiting, and ethical scraping practices."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Python Web Scraping Tutorial</div>
+                                <div class="chat-date">2026-01-15 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Discussion about building a web scraper using Python, BeautifulSoup, and requests library. Covered error handling, rate limiting, and ethical scraping practices.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">python</span>
+                            <span class="chat-tag">web-scraping</span>
+                            <span class="chat-tag">tutorial</span>
+                            <span class="chat-tag">beautifulsoup</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_claude_chat.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://claude.ai/chat/abc123" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#react</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="React State Management Patterns"
+                         data-tags="react, javascript, state-management, redux, context-api"
+                         data-summary="Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach."
+                         data-source="chatgpt">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">React State Management Patterns</div>
+                                <div class="chat-date">2026-01-10 00:00</div>
+                            </div>
+                            <span class="chat-source source-chatgpt">chatgpt</span>
+                        </div>
+                        <div class="chat-summary">Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">react</span>
+                            <span class="chat-tag">javascript</span>
+                            <span class="chat-tag">state-management</span>
+                            <span class="chat-tag">redux</span>
+                            <span class="chat-tag">context-api</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_chatgpt_chat.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://chat.openai.com/c/xyz789" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#redux</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="React State Management Patterns"
+                         data-tags="react, javascript, state-management, redux, context-api"
+                         data-summary="Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach."
+                         data-source="chatgpt">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">React State Management Patterns</div>
+                                <div class="chat-date">2026-01-10 00:00</div>
+                            </div>
+                            <span class="chat-source source-chatgpt">chatgpt</span>
+                        </div>
+                        <div class="chat-summary">Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">react</span>
+                            <span class="chat-tag">javascript</span>
+                            <span class="chat-tag">state-management</span>
+                            <span class="chat-tag">redux</span>
+                            <span class="chat-tag">context-api</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_chatgpt_chat.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://chat.openai.com/c/xyz789" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#schema-design</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="PostgreSQL Database Schema Design"
+                         data-tags="database, postgresql, sql, schema-design"
+                         data-summary="Designed a normalized database schema for an e-commerce platform. Discussed indexing strategies, foreign keys, and query optimization."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">PostgreSQL Database Schema Design</div>
+                                <div class="chat-date">2025-12-20 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Designed a normalized database schema for an e-commerce platform. Discussed indexing strategies, foreign keys, and query optimization.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">database</span>
+                            <span class="chat-tag">postgresql</span>
+                            <span class="chat-tag">sql</span>
+                            <span class="chat-tag">schema-design</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_database_design.json" class="chat-link" target="_blank">View JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#sql</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="PostgreSQL Database Schema Design"
+                         data-tags="database, postgresql, sql, schema-design"
+                         data-summary="Designed a normalized database schema for an e-commerce platform. Discussed indexing strategies, foreign keys, and query optimization."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">PostgreSQL Database Schema Design</div>
+                                <div class="chat-date">2025-12-20 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Designed a normalized database schema for an e-commerce platform. Discussed indexing strategies, foreign keys, and query optimization.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">database</span>
+                            <span class="chat-tag">postgresql</span>
+                            <span class="chat-tag">sql</span>
+                            <span class="chat-tag">schema-design</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_database_design.json" class="chat-link" target="_blank">View JSON</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#state-management</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="React State Management Patterns"
+                         data-tags="react, javascript, state-management, redux, context-api"
+                         data-summary="Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach."
+                         data-source="chatgpt">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">React State Management Patterns</div>
+                                <div class="chat-date">2026-01-10 00:00</div>
+                            </div>
+                            <span class="chat-source source-chatgpt">chatgpt</span>
+                        </div>
+                        <div class="chat-summary">Explored different state management approaches in React including Context API, Redux, and Zustand. Discussed pros and cons of each approach.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">react</span>
+                            <span class="chat-tag">javascript</span>
+                            <span class="chat-tag">state-management</span>
+                            <span class="chat-tag">redux</span>
+                            <span class="chat-tag">context-api</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_chatgpt_chat.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://chat.openai.com/c/xyz789" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#tutorial</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Python Web Scraping Tutorial"
+                         data-tags="python, web-scraping, tutorial, beautifulsoup"
+                         data-summary="Discussion about building a web scraper using Python, BeautifulSoup, and requests library. Covered error handling, rate limiting, and ethical scraping practices."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Python Web Scraping Tutorial</div>
+                                <div class="chat-date">2026-01-15 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Discussion about building a web scraper using Python, BeautifulSoup, and requests library. Covered error handling, rate limiting, and ethical scraping practices.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">python</span>
+                            <span class="chat-tag">web-scraping</span>
+                            <span class="chat-tag">tutorial</span>
+                            <span class="chat-tag">beautifulsoup</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_claude_chat.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://claude.ai/chat/abc123" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="section">
+                <h2 class="section-title">#web-scraping</h2>
+                <div class="chat-list">
+                    <div class="chat-card"
+                         data-title="Python Web Scraping Tutorial"
+                         data-tags="python, web-scraping, tutorial, beautifulsoup"
+                         data-summary="Discussion about building a web scraper using Python, BeautifulSoup, and requests library. Covered error handling, rate limiting, and ethical scraping practices."
+                         data-source="claude">
+                        <div class="chat-header">
+                            <div>
+                                <div class="chat-title">Python Web Scraping Tutorial</div>
+                                <div class="chat-date">2026-01-15 00:00</div>
+                            </div>
+                            <span class="chat-source source-claude">claude</span>
+                        </div>
+                        <div class="chat-summary">Discussion about building a web scraper using Python, BeautifulSoup, and requests library. Covered error handling, rate limiting, and ethical scraping practices.</div>
+                        <div class="chat-tags">
+                            <span class="chat-tag">python</span>
+                            <span class="chat-tag">web-scraping</span>
+                            <span class="chat-tag">tutorial</span>
+                            <span class="chat-tag">beautifulsoup</span>
+                        </div>
+                        <div class="chat-links">
+                            <a href="chats/example_claude_chat.json" class="chat-link" target="_blank">View JSON</a>
+                            <a href="https://claude.ai/chat/abc123" class="chat-link" target="_blank">Open Chat</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="no-results" class="no-results hidden">
+            <h3>No chats found</h3>
+            <p>Try adjusting your search or filters</p>
+        </div>
+    </div>
+
+    <script>
+        let selectedTags = new Set();
+        let currentSource = 'all';
+        let searchQuery = '';
+
+        // Search functionality
+        document.getElementById('search-box').addEventListener('input', function(e) {
+            searchQuery = e.target.value.toLowerCase();
+            filterChats();
+        });
+
+        function toggleTag(tag) {
+            if (selectedTags.has(tag)) {
+                selectedTags.delete(tag);
+            } else {
+                selectedTags.add(tag);
+            }
+
+            updateTagUI();
+            filterChats();
+        }
+
+        function updateTagUI() {
+            document.querySelectorAll('.tag').forEach(tag => {
+                const tagText = tag.textContent;
+                if (selectedTags.has(tagText)) {
+                    tag.classList.add('selected');
+                } else {
+                    tag.classList.remove('selected');
+                }
+            });
+        }
+
+        function filterBySource(source) {
+            currentSource = source;
+
+            // Update button states
+            document.querySelectorAll('.filter-buttons .btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.classList.add('btn-secondary');
+            });
+
+            event.target.classList.add('active');
+            event.target.classList.remove('btn-secondary');
+
+            filterChats();
+        }
+
+        function filterChats() {
+            const cards = document.querySelectorAll('.chat-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const title = card.dataset.title.toLowerCase();
+                const tags = card.dataset.tags.toLowerCase();
+                const summary = card.dataset.summary.toLowerCase();
+                const source = card.dataset.source;
+
+                // Check search query
+                const matchesSearch = !searchQuery ||
+                    title.includes(searchQuery) ||
+                    tags.includes(searchQuery) ||
+                    summary.includes(searchQuery);
+
+                // Check source filter
+                const matchesSource = currentSource === 'all' || source === currentSource;
+
+                // Check tag filter
+                let matchesTags = selectedTags.size === 0;
+                if (selectedTags.size > 0) {
+                    const cardTags = tags.split(',').map(t => t.trim());
+                    matchesTags = Array.from(selectedTags).some(tag => cardTags.includes(tag));
+                }
+
+                if (matchesSearch && matchesSource && matchesTags) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            document.getElementById('visible-chats').textContent = visibleCount;
+
+            // Show/hide no results message
+            const noResults = document.getElementById('no-results');
+            if (visibleCount === 0) {
+                noResults.classList.remove('hidden');
+            } else {
+                noResults.classList.add('hidden');
+            }
+        }
+
+        function showView(view) {
+            const dateView = document.getElementById('date-view');
+            const tagsView = document.getElementById('tags-view');
+            const buttons = document.querySelectorAll('.view-toggle .btn');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('btn-primary', 'active');
+                btn.classList.add('btn-secondary');
+            });
+
+            if (view === 'date') {
+                dateView.classList.remove('hidden');
+                tagsView.classList.add('hidden');
+                buttons[0].classList.add('btn-primary', 'active');
+                buttons[0].classList.remove('btn-secondary');
+            } else {
+                dateView.classList.add('hidden');
+                tagsView.classList.remove('hidden');
+                buttons[1].classList.add('btn-primary', 'active');
+                buttons[1].classList.remove('btn-secondary');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "title": "Python Web Scraping Tutorial",
+  "date": "2026-01-15",
+  "source": "claude",
+  "tags": ["python", "web-scraping", "tutorial", "beautifulsoup"],
+  "summary": "Discussion about building a web scraper using Python, BeautifulSoup, and requests library. Covered error handling, rate limiting, and ethical scraping practices.",
+  "url": "https://claude.ai/chat/abc123"
+}
